@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
 import Home from './pages/Home.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import OfflineBanner from './components/OfflineBanner.jsx';
-import ReloadPrompt from './components/ReloadPrompt.jsx';
 import StoreHeader from './components/StoreHeader.jsx';
 import Protected from './components/Protected.jsx';
 import { Empty, SkeletonLoader } from './components/Feedback.jsx';
 
+const ReloadPrompt = lazy(() => import('./components/ReloadPrompt.jsx'));
 const Catalog = lazy(() => import('./pages/Catalog.jsx'));
 const Product = lazy(() => import('./pages/Product.jsx'));
 const Cart = lazy(() => import('./pages/Cart.jsx'));
@@ -22,10 +22,39 @@ const Orders = lazy(() => import('./pages/Orders.jsx'));
 const Order = lazy(() => import('./pages/Order.jsx'));
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 
+// Register the offline worker after the initial page has loaded and the browser has
+// a chance to paint. The bounded idle timeout still installs it without user interaction.
+function DeferredReloadPrompt() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let task;
+    const supportsIdle = typeof window.requestIdleCallback === 'function';
+    const schedule = () => {
+      task = supportsIdle
+        ? window.requestIdleCallback(() => setReady(true), { timeout: 1200 })
+        : window.setTimeout(() => setReady(true), 0);
+    };
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule, { once: true });
+    return () => {
+      window.removeEventListener('load', schedule);
+      if (task !== undefined) {
+        if (supportsIdle) window.cancelIdleCallback(task);
+        else window.clearTimeout(task);
+      }
+    };
+  }, []);
+  return ready ? <Suspense fallback={null}><ReloadPrompt /></Suspense> : null;
+}
+
 export default function App() {
   const { pathname, search } = useLocation();
+  const previousPath = useRef(pathname);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname;
+      window.scrollTo(0, 0);
+    }
     const heading = {
       '/products': 'Shop Bags', '/cart': 'Your Bag', '/checkout': 'Checkout', '/ai-assistant': 'Bag Finder', '/ai-assistant/chat': 'Shopping Assistant', '/ai-assistant/visual-search': 'Visual Bag Search', '/orders': 'Your Orders',
       '/notifications': 'Notifications', '/account': 'Account', '/login': 'Sign In', '/register': 'Create Account',
@@ -73,6 +102,6 @@ export default function App() {
       </div>
     </footer>
     <BottomNav />
-    <ReloadPrompt />
+    <DeferredReloadPrompt />
   </>;
 }

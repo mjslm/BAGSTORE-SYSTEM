@@ -28,7 +28,7 @@ function ProductContent({ bag }) {
     const success = await mutate(bag, remaining, { add: true, monogram: personalize ? initials : '' });
     if (success) setMessage('Added to your bag.');
   }}>
-    <div className="detail-image" style={{ backgroundColor: bag.background }}><BagImage bag={bag} loading="eager" /></div>
+    <div className="detail-image" style={{ backgroundColor: bag.background }}><BagImage bag={bag} loading="eager" sizes="(min-width: 1320px) 610px, (min-width: 540px) 46vw, calc(100vw - 32px)" /></div>
     <div className="detail-copy">
       <p className="eyebrow">{bag.category}</p><h1>{bag.name}</h1>
       <p className="detail-price">{money(bag.price_cents)}</p><p>{bag.description}</p>

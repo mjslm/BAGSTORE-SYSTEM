@@ -100,7 +100,7 @@ export default function Checkout() {
           <h2 id="checkout-summary-title">Order summary</h2>
           <ul className="order-line-list checkout-items">{quote.items.map((item) => <li key={item.id + ':' + item.monogram}>
             <div className="checkout-item">
-              <span className="checkout-item-photo"><BagImage bag={item} decorative /></span>
+              <span className="checkout-item-photo"><BagImage bag={item} decorative sizes="46px" /></span>
               <span>{item.quantity} × {item.name}{item.monogram && ' · ' + item.monogram}</span>
             </div>
             <strong>{money(item.line_cents)}</strong>

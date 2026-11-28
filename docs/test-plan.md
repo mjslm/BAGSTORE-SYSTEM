@@ -142,7 +142,28 @@ Earlier local runs also verified core catalog/offline PWA, Shopping Assistant, B
 | Visual Bag Search | 46 | 99 | 17 |
 | Dashboard + notifications + activity (PR #9) | 53 | 118 | 18 |
 
-## 7. Live deployment checkpoints
+## 7. Mobile performance optimization
+
+On November 28, 2026, the homepage was audited three times before and three times after optimization using Lighthouse 13.6.0, mobile simulated throttling, the same local production preview and disposable seeded API. The baseline source was GitHub main revision `9048465`; the optimized measurements used the mobile-performance feature branch.
+
+| Metric (median unless noted) | Before | After |
+| --- | ---: | ---: |
+| Performance score (three runs) | 83, 87, 85 | 97, 96, 96 |
+| Performance score (median) | 85 | 96 |
+| Accessibility / Best Practices / SEO | 100 / 100 / 100 | 100 / 100 / 100 |
+| First Contentful Paint | 0.76 s | 0.76 s |
+| Largest Contentful Paint | 3.39 s | 2.78 s |
+| Total Blocking Time | 12 ms | 11.5 ms |
+| Cumulative Layout Shift | 0.155 | 0 |
+| Total transferred resources | 615 KiB | 392 KiB |
+| Estimated image-delivery savings remaining | 234 KiB | 17 KiB |
+| Generated PWA precache | 1,477 KiB | 912 KiB |
+
+The homepage hero is discoverable in the initial HTML, the brand fonts are preloaded, and the browser selects correctly sized catalog images. The 20 original product photos remain available; 360-pixel variants reduce card transfers and keep an offline fallback. Service-worker registration is deferred until after initial page load and an idle opportunity. The layout and backend rules are unchanged.
+
+The user's previous deployed Lighthouse report showed Performance 77 and Total Blocking Time 770 ms. Those device/network conditions differ from the local benchmark. Rerun mobile Lighthouse on the deployed revision after merging; the local result cannot guarantee an identical live score.
+
+## 8. Live deployment checkpoints
 
 Local controlled-provider results do **not** certify production keys or external availability. Before the finals presentation:
 
@@ -151,6 +172,6 @@ Local controlled-provider results do **not** certify production keys or external
 - [ ] Complete a live Maya **Sandbox** test order and confirm the verified Paid status. Separately verify delivery and processing of an authentic sandbox webhook event.
 - [ ] Check notifications and activity on that demo transaction. Do not expose customer data or provider tokens.
 - [ ] Confirm PWA installability in Chrome and all four required viewports (360×800, 390×844, 412×915, 800×600).
-- [ ] Capture fresh mobile Lighthouse scores from the deployed homepage. The recorded targets are Performance ≥75, Accessibility ≥85, Best Practices ≥85 and SEO ≥80. Previous local homepage scores (94/100/100/100) were obtained before the latest changes and are not fresh production measurements.
+- [ ] Capture fresh mobile Lighthouse scores from the deployed homepage. The recorded targets are Performance ≥75, Accessibility ≥85, Best Practices ≥85 and SEO ≥80. The local results in the mobile performance section are not fresh production measurements.
 
 Log future results with the date, Git revision, environment, test case, expected result, observed result and pass/fail status. The recorded requirements are from the project handoff, not a replacement for the original instructor rubric.

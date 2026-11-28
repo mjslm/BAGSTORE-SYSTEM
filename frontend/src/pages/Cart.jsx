@@ -19,7 +19,7 @@ export default function Cart() {
       {online && <Link className="button" to="/login" state={{ from: '/cart' }}>Sign in</Link>}
     </Empty> : !cart.items.length ? <Empty title={online ? 'Your bag is empty' : 'No saved bag on this device'}><Link className="button" to="/products">Browse bags</Link></Empty> : <>
       <div className="cart-list">{cart.items.map((item) => <article className="cart-item" key={item.id + ':' + item.monogram}>
-        <Link to={'/products/' + item.id} className="cart-photo" style={{ backgroundColor: item.background }}><BagImage bag={item} /></Link>
+        <Link to={'/products/' + item.id} className="cart-photo" style={{ backgroundColor: item.background }}><BagImage bag={item} sizes="84px" /></Link>
         <div><h2>{item.name}</h2><p>{item.color}{item.monogram && ' · Monogram ' + item.monogram}</p>
           {item.available === false && <p className="text-error">Unavailable</p>}
           <Quantity value={item.quantity} max={Math.min(20, item.stock)} onChange={(value) => mutate(item, value, { monogram: item.monogram })}

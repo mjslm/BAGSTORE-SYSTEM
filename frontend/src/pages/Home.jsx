@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { bagPhoto } from '../components/BagImage.jsx';
+import { ResponsivePhoto, collectionPhotoSizes } from '../components/BagImage.jsx';
 import Icon from '../components/Icon.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import { ErrorBox, SkeletonLoader } from '../components/Feedback.jsx';
@@ -40,7 +40,7 @@ export default function Home() {
         <picture>
           <source media="(max-width: 699px)" srcSet="/images/photos/collection-hero-mobile.webp" />
           <img src="/images/photos/collection-hero.webp" alt="Brown leather tote carried by a person wearing a cream jacket"
-            width="1200" height="1030" fetchPriority="high" />
+            width="1200" height="1030" fetchPriority="high" decoding="async" />
         </picture>
       </div>
     </section>
@@ -49,7 +49,7 @@ export default function Home() {
       <div className="section-title storefront-heading"><h2 id="collections-title">Shop by category</h2></div>
       <div className="collection-grid">
         {categories.map((category) => <Link className="collection-tile" to={'/products?category=' + category.id} key={category.id}>
-          <img src={bagPhoto(category.photo)} alt="" width="640" height="740" loading="lazy" />
+          <ResponsivePhoto id={category.photo} alt="" sizes={category.id === 'travel' ? collectionPhotoSizes.replace('calc((100vw - 42px) / 2)', 'calc(100vw - 32px)') : collectionPhotoSizes} />
           <span>{category.label}<Icon name="arrow" size={18} /></span>
         </Link>)}
       </div>

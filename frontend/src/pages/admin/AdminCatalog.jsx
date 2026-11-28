@@ -139,7 +139,7 @@ export default function AdminCatalog({ mode }) {
     {result.loading ? <SkeletonLoader /> : result.error ? <ErrorBox error={result.error} onRetry={saved} /> : <>
       <div className="admin-list">{result.data.map((row) => <article key={row.id} className="admin-row">
         <div className="admin-row-product">
-          {isProduct && <span className="admin-product-photo" style={{ backgroundColor: row.background }}><BagImage bag={row} decorative /></span>}
+          {isProduct && <span className="admin-product-photo" style={{ backgroundColor: row.background }}><BagImage bag={row} decorative sizes="53px" /></span>}
           <div><strong>{row.name}</strong><p>{row.active ? 'Visible' : 'Hidden'}{isProduct && ' · ' + row.stock + ' in stock · ' + money(row.price_cents)}</p></div>
         </div>
         <div className="actions"><button className="button subtle" type="button" onClick={() => edit(row)}>Edit</button>

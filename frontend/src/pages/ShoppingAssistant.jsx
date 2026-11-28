@@ -19,7 +19,7 @@ function RelatedBags({ products }) {
   return <ul className="chat-products" aria-label="Related catalog bags">
     {products.map((bag) => <li key={bag.id}>
       <Link to={'/products/' + bag.id}>
-        <span className="chat-product-image" style={{ backgroundColor: bag.background }}><BagImage bag={bag} decorative /></span>
+        <span className="chat-product-image" style={{ backgroundColor: bag.background }}><BagImage bag={bag} decorative sizes="58px" /></span>
         <span><strong>{bag.name}</strong><small>{money(bag.price_cents)} · {bag.stock ? 'In stock' : 'Sold out'}</small>
           <small>{bag.laptop_inches ? 'Fits up to ' + bag.laptop_inches + '″' : 'No laptop compartment'}{bag.monogram_cents ? ' · Monogram ' + money(bag.monogram_cents) : ''}</small>
         </span>

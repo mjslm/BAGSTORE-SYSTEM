@@ -7,6 +7,28 @@
     <meta name="description" content="Carry & Co. — a thoughtful collection of everyday bags, available to browse offline." />
     <link rel="icon" type="image/png" sizes="96x96" href="/icons/carry-co-mark-96.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/carry-co-180.png" />
+    <link rel="preload" as="font" href="/fonts/dm-sans.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="/fonts/playfair-display.woff2" type="font/woff2" crossorigin />
+    <!-- Start the homepage hero before React, without downloading it on other direct-entry routes. -->
+    <script>
+      if (location.pathname === "/") {
+        const hero = document.createElement("link");
+        hero.rel = "preload";
+        hero.as = "image";
+        hero.href = matchMedia("(max-width: 699px)").matches
+          ? "/images/photos/collection-hero-mobile.webp"
+          : "/images/photos/collection-hero.webp";
+        hero.fetchPriority = "high";
+        document.head.append(hero);
+        const italic = document.createElement("link");
+        italic.rel = "preload";
+        italic.as = "font";
+        italic.href = "/fonts/playfair-display-italic.woff2";
+        italic.type = "font/woff2";
+        italic.crossOrigin = "anonymous";
+        document.head.append(italic);
+      }
+    </script>
     <title>Carry & Co. | Everyday Bags</title>
   </head>
   <body>

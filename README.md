@@ -176,6 +176,8 @@ Use [official Maya Sandbox test instruments](https://developers.maya.ph/referenc
 
 The storefront supports installation, responsive navigation, cached public catalog data and images, and an offline indicator. Online services such as checkout, account verification, admin changes, notifications and Gemini require network access.
 
+The homepage loads its hero and fonts early; catalog cards use responsive WebP thumbnails while retaining full-size product photos. The PWA precaches its application shell, hero images and small catalog photos, then caches full-size photos when viewed. If a full-size photo is unavailable offline, the saved thumbnail is used. Offline registration starts after the initial page load when the browser is ready.
+
 To test the production service worker, keep the API running, open a frontend terminal and run:
 
 ```powershell
@@ -208,7 +210,7 @@ November 27, 2026 — merged application revision `9e3de18` (PR #9). Verified on
 | OpenAPI operations | 41 documented |
 | Dashboard, activity and both notification inboxes | Passed responsive checks at nine widths |
 
-These are local verification results, not a claim that live provider credentials or current deployed Lighthouse scores were retested. See [test plan](docs/test-plan.md) for scope and live verification checkpoints.
+These are local verification results, not a claim that live provider credentials or current deployed Lighthouse scores were retested. The November 28 mobile performance update also scored 96–97 on three local Lighthouse runs (before: 83–87), with Accessibility, Best Practices and SEO at 100. See [test plan](docs/test-plan.md) for the benchmark method, regression checks and live verification checkpoints.
 
 ## Deploy on Vercel and Render
 

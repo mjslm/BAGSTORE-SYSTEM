@@ -38,7 +38,10 @@ export default defineConfig(({ mode }) => {
         workbox: {
           clientsClaim: true,
           cleanupOutdatedCaches: true,
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,webp,woff2}', 'images/photos/credits.txt'],
+          // Precache the shell and small photos; retain full photos in the existing
+          // runtime image cache after viewing them. Product images fall back to a saved thumbnail.
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}', 'images/photos/*-360.webp',
+            'images/photos/collection-hero*.webp', 'images/photos/credits.txt'],
           navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/openapi\.yaml$/, /^\/images(?:\/|$)/],
           runtimeCaching: [
             {

@@ -160,6 +160,7 @@ Use the passwords configured when these accounts were seeded. Try `CARRY10` for 
 | --- | --- |
 | Cannot find `frontend/frontend` | The terminal is already inside the frontend folder. |
 | Vite `ECONNREFUSED` | Check that the backend is running on port 4000 and its health endpoint responds. |
+| Blank screen after a deployment | The app retries failed startup modules once and offers **Reload store** if needed. For a previously cached version use Ctrl+Shift+R; a fresh private browser window can confirm the latest deployment. |
 | `.env not found` or missing JWT secret | Restore the correct private backend `.env` and verify with `Test-Path .env`. |
 | Maya payment failed | Verify the order status before retrying; restore eligible failed order items to the cart. Use official Sandbox test cards only. |
 | AI unavailable or fallback | Check the server configuration and connectivity; distinguish catalog/rules fallback from live Gemini output. |

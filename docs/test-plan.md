@@ -163,6 +163,12 @@ The homepage hero is discoverable in the initial HTML, the brand fonts are prelo
 
 The user's previous deployed Lighthouse report showed Performance 77 and Total Blocking Time 770 ms. Those device/network conditions differ from the local benchmark. Rerun mobile Lighthouse on the deployed revision after merging; the local result cannot guarantee an identical live score.
 
+### Deployment recovery
+
+On November 28, 2026, a fresh browser loaded the production homepage on revision `bfa9e17`. A local two-build test also reproduced an update reload retaining the previous document, and separately reproduced an empty app root when stale HTML referenced removed JavaScript bundles.
+
+The recovery change waits for the new service worker to activate before making a fresh navigation. The original URL parameters are preserved. If initial JavaScript assets fail, the HTML performs one bounded retry, then displays a recovery button rather than an empty screen. The local verification covered an actual two-build update, transient and persistent missing bundles, the one-retry limit, and successful manual recovery. No account/cart storage is cleared.
+
 ## 8. Live deployment checkpoints
 
 Local controlled-provider results do **not** certify production keys or external availability. Before the finals presentation:

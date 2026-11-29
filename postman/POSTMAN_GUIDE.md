@@ -1,14 +1,34 @@
-# Carry & Co. — Postman copy-and-paste guide
+# Carry & Co. | Postman API Reference
 
-**Verified against:** GitHub main, revision `2b844b5` (PR #12).
+**REST API v1 · Local (VS Code) and Render**
 
-**Updated:** November 30, 2026 (Philippine time).
+Verified against `main@2b844b5` (PR #12) · November 30, 2026
 
-This is a practical reference for testing the current Carry & Co. REST API. It supplements the existing [Postman collection](collection.json), [environment template](environment.example.json), [Swagger specification](../backend/openapi.yaml), and [test plan](../docs/test-plan.md). It does not change the application or its original requirements.
+A copy-and-paste reference for the Carry & Co. store API. Every request lists its full URL for both environments, HTTP method, authorization, and expected status.
 
-The tables below contain both complete URLs. Choose **one** environment and keep using it consistently for the same login, cart, checkout and order. Each request uses the same HTTP method and JSON body in both environments.
+| API operations | Postman collection | Automated tests |
+| ---: | ---: | ---: |
+| 41 | 53 requests | 18 tests |
 
-## 1. Prepare before opening Postman
+[Import collection](collection.json) · [Environment template](environment.example.json) · [OpenAPI specification](../backend/openapi.yaml) · [Test plan](../docs/test-plan.md)
+
+## Contents
+
+1. [Setup](#1-setup)
+2. [Authentication](#2-authentication)
+3. [Public catalog and filters](#3-public-catalog-and-filters)
+4. [Product CRUD](#4-product-crud)
+5. [Categories and coupons](#5-categories-and-coupons)
+6. [Cart, checkout and orders](#6-cart-checkout-and-orders)
+7. [AI tools](#7-ai-tools)
+8. [Admin, activity and notifications](#8-admin-activity-and-notifications)
+9. [Response codes and troubleshooting](#9-response-codes-and-troubleshooting)
+10. [Presentation checklist](#10-presentation-checklist)
+11. [Verification](#11-verification)
+
+> **Use this guide:** Choose a URL from either the Local or Render column. Use the indicated HTTP method and token. Copy the corresponding JSON body when required. Keep the same environment throughout a transaction.
+
+## 1. Setup
 
 | Service | Local (VS Code) | Deployed |
 | --- | --- | --- |
@@ -17,27 +37,54 @@ The tables below contain both complete URLs. Choose **one** environment and keep
 | Health | http://localhost:4000/api/v1/health | https://carry-and-co-api.onrender.com/api/v1/health |
 | Swagger | http://localhost:4000/api-docs | https://carry-and-co-api.onrender.com/api-docs |
 
-### Local setup
+### Start the local application
 
-1. Open the project root in VS Code. Check Node.js 22.12 or newer.
-2. Open a terminal in **backend**. Verify your private environment configuration with `Test-Path .env`. It must return True. Recover your existing private file if needed; a source-only ZIP contains only the template.
-3. In the backend terminal, install dependencies once with `npm.cmd ci`, then run `npm.cmd run dev`. Wait for **Carry & Co. API listening on port 4000**.
-4. In a second terminal already inside **frontend**, run `npm.cmd ci` if necessary, then `npm.cmd run dev`. Open http://localhost:5173/.
-5. Open the local health URL in Postman first. It should return HTTP 200 and `data.status: "ok"`.
+Requires Node.js 22.12 or newer. In VS Code, open the project root, then open separate integrated terminals in `backend/` and `frontend/`.
 
-**Important:** localhost does not necessarily mean a separate database. If the local `DATABASE_URL` points to the same Supabase database as Render, changes affect the deployed store too. Use a disposable seeded database for the full test collection and state-changing demonstrations. Do not reset your existing database or run destructive requests against real catalog records. Use a unique test product, category, coupon and account. No real payment cards should be entered in Maya Sandbox.
+**Backend**
 
-### Postman setup
+```powershell
+Test-Path .env
+npm.cmd ci
+npm.cmd run dev
+```
 
-- Import `postman/collection.json` and `postman/environment.example.json`.
-- Select **Carry & Co. Local Sandbox**, or duplicate it as a separate Render environment.
-- For the imported collection, set `baseUrl` to the desired API base shown above. For a manually created request, simply paste the complete URL from this guide.
-- Fill `customerEmail`, `customerPassword`, `adminEmail` and `adminPassword` in the selected private environment. The recorded seeded emails are `jamie@carry.test` and `admin@carry.test`; use the passwords configured when the accounts were actually created. No live passwords or provider keys belong in this document.
-- Sign in using the prepared login requests. Their response tests automatically save `customerToken` and `adminToken`. If creating a request manually, copy the returned `data.token` into the corresponding environment variable.
-- For JSON requests select **Body → raw → JSON**, which sets `Content-Type: application/json`. No body is needed for the listed GET requests, product DELETE, payment verify/cancel/restore, Inventory Advisor, and mark-as-read operations.
-- Set `sandboxConfigured` and `aiConfigured` to match the API under test when running the imported collection. These are expected-result flags, not credentials, and do not configure the providers.
+`Test-Path .env` must return True. Restore your private configuration from the backup if necessary. Wait for **Carry & Co. API listening on port 4000**.
 
-### Authorization legend used throughout
+**Frontend**
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Skip `npm.cmd ci` when dependencies are already installed and the lockfile is unchanged. Keep both terminals running.
+
+> **Database safety:** Localhost can still use the same Supabase database as Render. Run the full collection and state-changing demos on a disposable seeded database. Never reset the existing store, modify real records for testing, or share your private `.env`.
+
+### Configure Postman
+
+1. Import [collection.json](collection.json) and [environment.example.json](environment.example.json).
+2. Select **Carry & Co. Local Sandbox**; duplicate it for Render if desired.
+3. Fill the following environment values privately.
+
+| Variable | Value |
+| --- | --- |
+| `baseUrl` | Local or Render API base from the table above (for imported requests) |
+| `customerEmail` | `jamie@carry.test` (seeded customer, if present) |
+| `customerPassword` | Password used when the customer was seeded |
+| `adminEmail` | `admin@carry.test` (seeded admin, if present) |
+| `adminPassword` | Password used when the admin was seeded |
+| `customerToken` / `adminToken` | Saved by the imported login requests |
+| `sandboxConfigured` / `aiConfigured` | Set to match the provider configuration being tested |
+
+The last two flags affect expected test results; they do not configure the providers. Passwords, tokens and provider keys must stay private. Manual requests can use the full URLs directly.
+
+4. Send the customer and administrator login requests, or manually save each returned `data.token` to its matching token variable.
+5. For a JSON body, use **Body → raw → JSON** (`Content-Type: application/json`). GET, product DELETE, verify/cancel/restore, Inventory Advisor and mark-as-read need no body.
+6. Send the health request first; verify HTTP 200 and `data.status: "ok"`.
+
+### Authorization
 
 | Label | Postman Authorization tab |
 | --- | --- |
@@ -48,16 +95,16 @@ The tables below contain both complete URLs. Choose **one** environment and keep
 | Owner/Admin | Order owner's customer token or authorized admin token, where supported |
 | Maya | Provider-signed webhook; not a normal bearer-token request |
 
-Never paste "Bearer" again in the token field when selecting Postman's Bearer Token type. The JWT expires after one hour; sign in again if necessary. On a manually created request you may instead use the header `Authorization: Bearer {{adminToken}}` (or the customer token).
+Tokens expire after one hour. Use the token value alone in the Bearer Token field, or the complete header `Authorization: Bearer {{adminToken}}` (or customer token) in the Headers tab.
 
-## 2. Health and authentication
+## 2. Authentication
 
-| Operation | Method | Local URL | Render URL | Auth | Expected |
-| --- | --- | --- | --- | --- | --- |
-| Health | GET | `http://localhost:4000/api/v1/health` | `https://carry-and-co-api.onrender.com/api/v1/health` | Public | 200 |
-| Register customer | POST | `http://localhost:4000/api/v1/auth/register` | `https://carry-and-co-api.onrender.com/api/v1/auth/register` | Public | 201 |
-| Login | POST | `http://localhost:4000/api/v1/auth/login` | `https://carry-and-co-api.onrender.com/api/v1/auth/login` | Public | 200 |
-| Current account | GET | `http://localhost:4000/api/v1/auth/me` | `https://carry-and-co-api.onrender.com/api/v1/auth/me` | Signed-in | 200 |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **GET** — Health | `http://localhost:4000/api/v1/health` | `https://carry-and-co-api.onrender.com/api/v1/health` | Public · 200 |
+| **POST** — Register customer | `http://localhost:4000/api/v1/auth/register` | `https://carry-and-co-api.onrender.com/api/v1/auth/register` | Public · 201 |
+| **POST** — Login | `http://localhost:4000/api/v1/auth/login` | `https://carry-and-co-api.onrender.com/api/v1/auth/login` | Public · 200 |
+| **GET** — Current account | `http://localhost:4000/api/v1/auth/me` | `https://carry-and-co-api.onrender.com/api/v1/auth/me` | Signed-in · 200 |
 
 ### Register customer — JSON body
 
@@ -93,39 +140,39 @@ Replace the password placeholder with a private test password of at least eight 
 
 Check the returned `data.user.role` and `data.token`. The admin and customer use the same login endpoint; their permissions are different.
 
-## 3. Public catalog and product filtering
+## 3. Public catalog and filters
 
-All use **GET**, no authorization and no JSON body.
+No request body or authentication is required.
 
-| Feature | Local URL | Render URL |
-| --- | --- | --- |
-| Browse categories | `http://localhost:4000/api/v1/categories` | `https://carry-and-co-api.onrender.com/api/v1/categories` |
-| Read products | `http://localhost:4000/api/v1/products` | `https://carry-and-co-api.onrender.com/api/v1/products` |
-| Read a seeded bag | `http://localhost:4000/api/v1/products/desk-tote` | `https://carry-and-co-api.onrender.com/api/v1/products/desk-tote` |
-| 16-inch laptop compatibility | `http://localhost:4000/api/v1/products?laptop=16` | `https://carry-and-co-api.onrender.com/api/v1/products?laptop=16` |
-| Budget ≤ ₱2,000 | `http://localhost:4000/api/v1/products?maxPrice=200000` | `https://carry-and-co-api.onrender.com/api/v1/products?maxPrice=200000` |
-| Laptop and budget combined | `http://localhost:4000/api/v1/products?laptop=16&maxPrice=200000` | `https://carry-and-co-api.onrender.com/api/v1/products?laptop=16&maxPrice=200000` |
-| Backpacks only | `http://localhost:4000/api/v1/products?category=backpacks` | `https://carry-and-co-api.onrender.com/api/v1/products?category=backpacks` |
-| Search | `http://localhost:4000/api/v1/products?q=tote&limit=5` | `https://carry-and-co-api.onrender.com/api/v1/products?q=tote&limit=5` |
-| Price lowest first | `http://localhost:4000/api/v1/products?sort=price-asc` | `https://carry-and-co-api.onrender.com/api/v1/products?sort=price-asc` |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **GET** — Browse categories | `http://localhost:4000/api/v1/categories` | `https://carry-and-co-api.onrender.com/api/v1/categories` | Public · 200 |
+| **GET** — Read products | `http://localhost:4000/api/v1/products` | `https://carry-and-co-api.onrender.com/api/v1/products` | Public · 200 |
+| **GET** — Read a seeded bag | `http://localhost:4000/api/v1/products/desk-tote` | `https://carry-and-co-api.onrender.com/api/v1/products/desk-tote` | Public · 200 |
+| **GET** — 16-inch laptop compatibility | `http://localhost:4000/api/v1/products?laptop=16` | `https://carry-and-co-api.onrender.com/api/v1/products?laptop=16` | Public · 200 |
+| **GET** — Budget ≤ ₱2,000 | `http://localhost:4000/api/v1/products?maxPrice=200000` | `https://carry-and-co-api.onrender.com/api/v1/products?maxPrice=200000` | Public · 200 |
+| **GET** — Laptop and budget combined | `http://localhost:4000/api/v1/products?laptop=16&maxPrice=200000` | `https://carry-and-co-api.onrender.com/api/v1/products?laptop=16&maxPrice=200000` | Public · 200 |
+| **GET** — Backpacks only | `http://localhost:4000/api/v1/products?category=backpacks` | `https://carry-and-co-api.onrender.com/api/v1/products?category=backpacks` | Public · 200 |
+| **GET** — Search | `http://localhost:4000/api/v1/products?q=tote&limit=5` | `https://carry-and-co-api.onrender.com/api/v1/products?q=tote&limit=5` | Public · 200 |
+| **GET** — Price lowest first | `http://localhost:4000/api/v1/products?sort=price-asc` | `https://carry-and-co-api.onrender.com/api/v1/products?sort=price-asc` | Public · 200 |
 
-Expected: HTTP 200, matching `data` records and pagination metadata when applicable. A product must be active, its category visible, and not soft-deleted to appear publicly. The seeded bag lookup assumes the record still exists and is visible.
+Expected: **200 OK**; matching records in `data`, and pagination in `meta` when applicable. Public products must be active, visible and not deleted. The seeded bag must exist.
 
 Prices and monetary API fields are integer **centavos**: `200000` = ₱2,000, `150000` = ₱1,500, `15000` = ₱150.
 
-## 4. Product CRUD — demonstrate this first
+## 4. Product CRUD
 
-**Use an admin token for the admin endpoints.** These example URLs consistently use the fictional product ID `presentation-demo-bag`. If it already exists (including a soft-deleted record), replace the ID in the create body and every associated URL with a fresh lowercase slug such as `presentation-demo-bag-02`.
+**Demo sequence:** Create → Read → Update → Adjust stock → Read stock history → Delete. Use the admin token on admin routes. The demo ID is `presentation-demo-bag`; if already used (even after deletion), replace it in every URL and the create body with a new slug, e.g. `presentation-demo-bag-02`.
 
-| Operation | Method | Local URL | Render URL | Auth | Expected |
-| --- | --- | --- | --- | --- | --- |
-| Create | POST | `http://localhost:4000/api/v1/admin/products` | `https://carry-and-co-api.onrender.com/api/v1/admin/products` | Admin | 201 |
-| Read all (admin) | GET | `http://localhost:4000/api/v1/admin/products` | `https://carry-and-co-api.onrender.com/api/v1/admin/products` | Admin | 200 |
-| Read one (public) | GET | `http://localhost:4000/api/v1/products/presentation-demo-bag` | `https://carry-and-co-api.onrender.com/api/v1/products/presentation-demo-bag` | Public | 200 |
-| Update | PATCH | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag` | Admin | 200 |
-| Update stock | PATCH | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag/stock` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag/stock` | Admin | 200 |
-| Stock history | GET | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag/stock` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag/stock` | Admin | 200 |
-| Delete (soft) | DELETE | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag` | Admin | 204 |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **POST** — Create | `http://localhost:4000/api/v1/admin/products` | `https://carry-and-co-api.onrender.com/api/v1/admin/products` | Admin · 201 |
+| **GET** — Read all (admin) | `http://localhost:4000/api/v1/admin/products` | `https://carry-and-co-api.onrender.com/api/v1/admin/products` | Admin · 200 |
+| **GET** — Read one (public) | `http://localhost:4000/api/v1/products/presentation-demo-bag` | `https://carry-and-co-api.onrender.com/api/v1/products/presentation-demo-bag` | Public · 200 |
+| **PATCH** — Update | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag` | Admin · 200 |
+| **PATCH** — Update stock | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag/stock` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag/stock` | Admin · 200 |
+| **GET** — Stock history | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag/stock` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag/stock` | Admin · 200 |
+| **DELETE** — Delete (soft) | `http://localhost:4000/api/v1/admin/products/presentation-demo-bag` | `https://carry-and-co-api.onrender.com/api/v1/admin/products/presentation-demo-bag` | Admin · 204 |
 
 ### C — Create product (POST)
 
@@ -161,7 +208,7 @@ Use the **Read one** URL above; no request body. Refresh the storefront catalog 
 }
 ```
 
-This changes only the name and price. GET the product again to confirm the change.
+Confirm the name and price with another GET. Other fields remain unchanged.
 
 ### U — Adjust stock (PATCH /stock)
 
@@ -176,18 +223,18 @@ GET stock history afterward. The stock change from 10 to 3 generates an admin lo
 
 ### D — Delete product (DELETE)
 
-No JSON body. Expected 204, so the response has no content. GET the public product URL again and expect 404. The product is removed from the active catalog while existing order references are preserved. Delete only the temporary demo record.
+No body. Expect **204 No Content**; another public GET returns **404**. Soft deletion preserves historical order references. Delete only the demo record.
 
-## 5. Category and coupon management
+## 5. Categories and coupons
 
-| Operation | Method | Local URL | Render URL | Auth | Expected |
-| --- | --- | --- | --- | --- | --- |
-| Read categories | GET | `http://localhost:4000/api/v1/admin/categories` | `https://carry-and-co-api.onrender.com/api/v1/admin/categories` | Admin | 200 |
-| Create category | POST | `http://localhost:4000/api/v1/admin/categories` | `https://carry-and-co-api.onrender.com/api/v1/admin/categories` | Admin | 201 |
-| Update/deactivate category | PUT | `http://localhost:4000/api/v1/admin/categories/demo-bags` | `https://carry-and-co-api.onrender.com/api/v1/admin/categories/demo-bags` | Admin | 200 |
-| Read coupons | GET | `http://localhost:4000/api/v1/admin/coupons` | `https://carry-and-co-api.onrender.com/api/v1/admin/coupons` | Admin | 200 |
-| Create coupon | POST | `http://localhost:4000/api/v1/admin/coupons` | `https://carry-and-co-api.onrender.com/api/v1/admin/coupons` | Admin | 201 |
-| Update/deactivate coupon | PUT | `http://localhost:4000/api/v1/admin/coupons/DEMO15` | `https://carry-and-co-api.onrender.com/api/v1/admin/coupons/DEMO15` | Admin | 200 |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **GET** — Read categories | `http://localhost:4000/api/v1/admin/categories` | `https://carry-and-co-api.onrender.com/api/v1/admin/categories` | Admin · 200 |
+| **POST** — Create category | `http://localhost:4000/api/v1/admin/categories` | `https://carry-and-co-api.onrender.com/api/v1/admin/categories` | Admin · 201 |
+| **PUT** — Update/deactivate category | `http://localhost:4000/api/v1/admin/categories/demo-bags` | `https://carry-and-co-api.onrender.com/api/v1/admin/categories/demo-bags` | Admin · 200 |
+| **GET** — Read coupons | `http://localhost:4000/api/v1/admin/coupons` | `https://carry-and-co-api.onrender.com/api/v1/admin/coupons` | Admin · 200 |
+| **POST** — Create coupon | `http://localhost:4000/api/v1/admin/coupons` | `https://carry-and-co-api.onrender.com/api/v1/admin/coupons` | Admin · 201 |
+| **PUT** — Update/deactivate coupon | `http://localhost:4000/api/v1/admin/coupons/DEMO15` | `https://carry-and-co-api.onrender.com/api/v1/admin/coupons/DEMO15` | Admin · 200 |
 
 ### Create category (POST)
 
@@ -243,23 +290,23 @@ Set `active` to true to keep the updated coupon available, or false to deactivat
 
 ### Why PATCH and PUT?
 
-Both satisfy the **Update** operation in CRUD. Products, cart lines, stock, orders and notifications use PATCH for focused changes. Category and coupon PUT requests supply all their editable fields. Products have an explicit soft-delete endpoint; categories/coupons are deactivated.
+**PATCH** updates selected fields; **PUT** supplies the complete editable category or coupon. Both implement Update in CRUD.
 
 ## 6. Cart, checkout and orders
 
-Sign in as the demo customer first. Use the UUID returned by checkout, not a product ID or a Maya checkout ID. Store it as the Postman environment variable `orderId` (the imported checkout request automatically does this).
+Use the customer token. Save `data.id` from checkout as `orderId` (the imported request does this automatically); this is your store order UUID, not the Maya checkout ID.
 
-| Operation | Method | Local URL | Render URL | Auth | Expected |
-| --- | --- | --- | --- | --- | --- |
-| Read cart | GET | `http://localhost:4000/api/v1/cart` | `https://carry-and-co-api.onrender.com/api/v1/cart` | Customer | 200 |
-| Edit cart | PATCH | `http://localhost:4000/api/v1/cart` | `https://carry-and-co-api.onrender.com/api/v1/cart` | Customer | 200 |
-| Quote checkout | POST | `http://localhost:4000/api/v1/checkout/quote` | `https://carry-and-co-api.onrender.com/api/v1/checkout/quote` | Customer | 200 |
-| Create checkout | POST | `http://localhost:4000/api/v1/checkout` | `https://carry-and-co-api.onrender.com/api/v1/checkout` | Customer | 201 |
-| My orders | GET | `http://localhost:4000/api/v1/orders` | `https://carry-and-co-api.onrender.com/api/v1/orders` | Customer | 200 |
-| Order details | GET | `http://localhost:4000/api/v1/orders/{{orderId}}` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}` | Owner/Admin | 200 |
-| Verify payment | POST | `http://localhost:4000/api/v1/orders/{{orderId}}/verify` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}/verify` | Owner/Admin | 200 |
-| Cancel pending checkout | POST | `http://localhost:4000/api/v1/orders/{{orderId}}/cancel` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}/cancel` | Owner/Admin | 200 if eligible and confirmed |
-| Restore failed order cart | POST | `http://localhost:4000/api/v1/orders/{{orderId}}/restore-cart` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}/restore-cart` | Customer/owner | 200 if eligible |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **GET** — Read cart | `http://localhost:4000/api/v1/cart` | `https://carry-and-co-api.onrender.com/api/v1/cart` | Customer · 200 |
+| **PATCH** — Edit cart | `http://localhost:4000/api/v1/cart` | `https://carry-and-co-api.onrender.com/api/v1/cart` | Customer · 200 |
+| **POST** — Quote checkout | `http://localhost:4000/api/v1/checkout/quote` | `https://carry-and-co-api.onrender.com/api/v1/checkout/quote` | Customer · 200 |
+| **POST** — Create checkout | `http://localhost:4000/api/v1/checkout` | `https://carry-and-co-api.onrender.com/api/v1/checkout` | Customer · 201 |
+| **GET** — My orders | `http://localhost:4000/api/v1/orders` | `https://carry-and-co-api.onrender.com/api/v1/orders` | Customer · 200 |
+| **GET** — Order details | `http://localhost:4000/api/v1/orders/{{orderId}}` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}` | Owner/Admin · 200 |
+| **POST** — Verify payment | `http://localhost:4000/api/v1/orders/{{orderId}}/verify` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}/verify` | Owner/Admin · 200 |
+| **POST** — Cancel pending checkout | `http://localhost:4000/api/v1/orders/{{orderId}}/cancel` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}/cancel` | Owner/Admin · 200 if eligible and confirmed |
+| **POST** — Restore failed order cart | `http://localhost:4000/api/v1/orders/{{orderId}}/restore-cart` | `https://carry-and-co-api.onrender.com/api/v1/orders/{{orderId}}/restore-cart` | Customer/owner · 200 if eligible |
 
 ### Add or set a cart line
 
@@ -315,20 +362,20 @@ The verify, cancel and restore-cart requests above need no body. Cancel is only 
 
 ### Maya webhook
 
-| Method | Local URL | Render URL | Auth |
+| Request | Local URL | Render URL | Access · Expected status |
 | --- | --- | --- | --- |
-| POST | `http://localhost:4000/api/v1/webhooks/maya` | `https://carry-and-co-api.onrender.com/api/v1/webhooks/maya` | Maya provider signature |
+| **POST** — Maya webhook | `http://localhost:4000/api/v1/webhooks/maya` | `https://carry-and-co-api.onrender.com/api/v1/webhooks/maya` | Maya · 200 when accepted |
 
 The gateway sends signed payment events to the configured public HTTPS webhook endpoint. Do not fabricate a payment event. The imported **Maya webhooks → Reject absent signature** test demonstrates rejection of an unsigned request. Local browser return verification can work without direct webhook delivery to localhost.
 
-## 7. AI features
+## 7. AI tools
 
-| Feature | Method | Local URL | Render URL | Auth | Expected |
-| --- | --- | --- | --- | --- | --- |
-| Bag Finder | POST | `http://localhost:4000/api/v1/ai/discover` | `https://carry-and-co-api.onrender.com/api/v1/ai/discover` | Public | 200 or provider/config 503 |
-| Shopping Assistant | POST | `http://localhost:4000/api/v1/ai/assistant` | `https://carry-and-co-api.onrender.com/api/v1/ai/assistant` | Public | 200, including fallback |
-| Visual Bag Search | POST | `http://localhost:4000/api/v1/ai/visual-search` | `https://carry-and-co-api.onrender.com/api/v1/ai/visual-search` | Public | 200 or provider 503 |
-| Inventory Advisor | POST | `http://localhost:4000/api/v1/admin/ai/inventory` | `https://carry-and-co-api.onrender.com/api/v1/admin/ai/inventory` | Admin | 200, including rules fallback |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **POST** — Bag Finder | `http://localhost:4000/api/v1/ai/discover` | `https://carry-and-co-api.onrender.com/api/v1/ai/discover` | Public · 200 or provider/config 503 |
+| **POST** — Shopping Assistant | `http://localhost:4000/api/v1/ai/assistant` | `https://carry-and-co-api.onrender.com/api/v1/ai/assistant` | Public · 200, including fallback |
+| **POST** — Visual Bag Search | `http://localhost:4000/api/v1/ai/visual-search` | `https://carry-and-co-api.onrender.com/api/v1/ai/visual-search` | Public · 200 or provider 503 |
+| **POST** — Inventory Advisor | `http://localhost:4000/api/v1/admin/ai/inventory` | `https://carry-and-co-api.onrender.com/api/v1/admin/ai/inventory` | Admin · 200, including rules fallback |
 
 ### Bag Finder
 
@@ -370,23 +417,23 @@ Do not include a data-URL prefix. Use the matching supported MIME type for your 
 
 No request body. Select the administrator's Bearer Token. The result contains current stock, verified sales, replenishment recommendations and explanations. It does not modify stock. Show the AI-assisted flag and report criteria.
 
-All AI requests require a working backend and the appropriate Gemini configuration for a live AI response. If the provider is unavailable, fallback/503 behavior is expected according to the tool; do not claim a fallback is a successful Gemini call. Repeated calls can be rate-limited (429).
+Live AI responses require a configured, available Gemini service. Treat fallback results separately from `aiAssisted: true`; unavailable services may return 503. Rate-limited requests return 429.
 
-## 8. Admin dashboard, orders, activity and notifications
+## 8. Admin, activity and notifications
 
-| Operation | Method | Local URL | Render URL | Auth | Expected |
-| --- | --- | --- | --- | --- | --- |
-| Dashboard | GET | `http://localhost:4000/api/v1/admin/dashboard` | `https://carry-and-co-api.onrender.com/api/v1/admin/dashboard` | Admin | 200 |
-| Admin orders | GET | `http://localhost:4000/api/v1/admin/orders` | `https://carry-and-co-api.onrender.com/api/v1/admin/orders` | Admin | 200 |
-| Filter paid orders | GET | `http://localhost:4000/api/v1/admin/orders?status=paid` | `https://carry-and-co-api.onrender.com/api/v1/admin/orders?status=paid` | Admin | 200 |
-| Update order status | PATCH | `http://localhost:4000/api/v1/admin/orders/{{orderId}}` | `https://carry-and-co-api.onrender.com/api/v1/admin/orders/{{orderId}}` | Admin | 200 if valid |
-| Activity logs | GET | `http://localhost:4000/api/v1/admin/activity` | `https://carry-and-co-api.onrender.com/api/v1/admin/activity` | Admin | 200 |
-| Inventory activity | GET | `http://localhost:4000/api/v1/admin/activity?category=inventory` | `https://carry-and-co-api.onrender.com/api/v1/admin/activity?category=inventory` | Admin | 200 |
-| Notification inbox | GET | `http://localhost:4000/api/v1/notifications` | `https://carry-and-co-api.onrender.com/api/v1/notifications` | Signed-in | 200 |
-| Unread inbox filter | GET | `http://localhost:4000/api/v1/notifications?unread=true` | `https://carry-and-co-api.onrender.com/api/v1/notifications?unread=true` | Signed-in | 200 |
-| Unread count | GET | `http://localhost:4000/api/v1/notifications/unread-count` | `https://carry-and-co-api.onrender.com/api/v1/notifications/unread-count` | Signed-in | 200 |
-| Mark one read | PATCH | `http://localhost:4000/api/v1/notifications/{{notificationId}}/read` | `https://carry-and-co-api.onrender.com/api/v1/notifications/{{notificationId}}/read` | Signed-in | 200 |
-| Mark all read | PATCH | `http://localhost:4000/api/v1/notifications/read-all` | `https://carry-and-co-api.onrender.com/api/v1/notifications/read-all` | Signed-in | 200 |
+| Request | Local URL | Render URL | Access · Expected status |
+| --- | --- | --- | --- |
+| **GET** — Dashboard | `http://localhost:4000/api/v1/admin/dashboard` | `https://carry-and-co-api.onrender.com/api/v1/admin/dashboard` | Admin · 200 |
+| **GET** — Admin orders | `http://localhost:4000/api/v1/admin/orders` | `https://carry-and-co-api.onrender.com/api/v1/admin/orders` | Admin · 200 |
+| **GET** — Filter paid orders | `http://localhost:4000/api/v1/admin/orders?status=paid` | `https://carry-and-co-api.onrender.com/api/v1/admin/orders?status=paid` | Admin · 200 |
+| **PATCH** — Update order status | `http://localhost:4000/api/v1/admin/orders/{{orderId}}` | `https://carry-and-co-api.onrender.com/api/v1/admin/orders/{{orderId}}` | Admin · 200 if valid |
+| **GET** — Activity logs | `http://localhost:4000/api/v1/admin/activity` | `https://carry-and-co-api.onrender.com/api/v1/admin/activity` | Admin · 200 |
+| **GET** — Inventory activity | `http://localhost:4000/api/v1/admin/activity?category=inventory` | `https://carry-and-co-api.onrender.com/api/v1/admin/activity?category=inventory` | Admin · 200 |
+| **GET** — Notification inbox | `http://localhost:4000/api/v1/notifications` | `https://carry-and-co-api.onrender.com/api/v1/notifications` | Signed-in · 200 |
+| **GET** — Unread inbox filter | `http://localhost:4000/api/v1/notifications?unread=true` | `https://carry-and-co-api.onrender.com/api/v1/notifications?unread=true` | Signed-in · 200 |
+| **GET** — Unread count | `http://localhost:4000/api/v1/notifications/unread-count` | `https://carry-and-co-api.onrender.com/api/v1/notifications/unread-count` | Signed-in · 200 |
+| **PATCH** — Mark one read | `http://localhost:4000/api/v1/notifications/{{notificationId}}/read` | `https://carry-and-co-api.onrender.com/api/v1/notifications/{{notificationId}}/read` | Signed-in · 200 |
+| **PATCH** — Mark all read | `http://localhost:4000/api/v1/notifications/read-all` | `https://carry-and-co-api.onrender.com/api/v1/notifications/read-all` | Signed-in · 200 |
 
 ### Update order status (PATCH)
 
@@ -402,7 +449,7 @@ Then use `"shipped"`, then `"delivered"` in separate requests. Only valid next t
 
 For notifications, copy an actual returned notification UUID to `notificationId`. The mark-one and mark-all actions require no JSON body. Use the token of the inbox owner; changing admin/customer tokens changes which inbox is returned. A new order, actual payment verification, stock threshold crossing, or order transition can create notifications. Product/category/coupon changes and existing order/stock history show in admin activity logs.
 
-## 9. Expected response and common errors
+## 9. Response codes and troubleshooting
 
 A health response looks like:
 
@@ -442,23 +489,23 @@ If you encounter:
 - **503:** check configured Maya/Gemini availability; a sandbox payment or AI result can depend on external provider state.
 - **Render slow to respond:** try the health endpoint first, allow the service to become available, and use the local API if your demo service is unreachable.
 
-## 10. Recommended live walkthrough
+## 10. Presentation checklist
 
-You do not need to run all 53 prepared requests during a presentation. A compact sequence is:
+Recommended order — no need to run every request during the presentation:
 
-1. GET health and show the versioned REST API on Swagger.
-2. Sign in as both customer and admin. GET admin dashboard as admin, then use the customer token for the same request to show the expected 403 rejection.
-3. Create, read and update the temporary product. Change stock from 10 to 3 and show the stock history, low-stock notification and activity feed. Finally, delete only that demo product and show the public GET returns 404.
-4. Filter catalog by 16-inch laptop and budget. Sign in as customer, set a monogrammed cart line and calculate the coupon quote. Show two business-specific features: laptop compatibility and monogram personalization.
-5. Run Bag Finder, Shopping Assistant, Visual Bag Search and Admin Inventory Advisor.
-6. Show a Sandbox checkout and verified order, customer/admin notifications, and admin fulfillment only if the test transaction is successful.
-7. Show existing [Swagger](../backend/openapi.yaml) documentation, Postman collection, PWA installability and offline browsing as relevant.
+- [ ] GET health and show the versioned REST API on Swagger.
+- [ ] Sign in as both customer and admin. GET admin dashboard as admin, then use the customer token for the same request to show the expected 403 rejection.
+- [ ] Create, read and update the temporary product. Change stock from 10 to 3 and show the stock history, low-stock notification and activity feed. Finally, delete only that demo product and show the public GET returns 404.
+- [ ] Filter catalog by 16-inch laptop and budget. Sign in as customer, set a monogrammed cart line and calculate the coupon quote. Show two business-specific features: laptop compatibility and monogram personalization.
+- [ ] Run Bag Finder, Shopping Assistant, Visual Bag Search and Admin Inventory Advisor.
+- [ ] Show a Sandbox checkout and verified order, customer/admin notifications, and admin fulfillment only if the test transaction is successful.
+- [ ] Show existing [Swagger](../backend/openapi.yaml) documentation, Postman collection, PWA installability and offline browsing as relevant.
 
 For feature code locations, consult [integration-notes.md](../docs/integration-notes.md); for detailed test results, see [test-plan.md](../docs/test-plan.md).
 
-**Verification scope:** All 41 distinct HTTP API operations are listed above; the imported collection also has extra examples and rejection cases (53 requests). Provider responses, live credentials, stock and data can change. Controlled local tests establish that the documented API implementation works; recheck live health and provider integrations before the presentation. This is supplementary documentation, not a new requirement or replacement for the instructor's original rubric.
+This reference supplements the existing API documentation and test collection; it does not change the software or the instructor’s requirements.
 
-## 11. Recorded verification — November 30, 2026
+## 11. Verification
 
 | Check | Result |
 | --- | --- |
